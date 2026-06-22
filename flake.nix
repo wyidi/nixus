@@ -7,6 +7,8 @@
     terranix.url = "github:terranix/terranix";
     terranix.inputs.nixpkgs.follows = "nixpkgs";
     terranix.inputs.flake-parts.follows = "flake-parts";
+
+    colmena.url = "github:zhaofengli/colmena";
   };
 
   outputs = { ... } @ inputs:
