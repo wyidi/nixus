@@ -8,6 +8,8 @@
     terranix.inputs.nixpkgs.follows = "nixpkgs";
     terranix.inputs.flake-parts.follows = "flake-parts";
     terranix.inputs.import-tree.follows = "import-tree";
+
+    colmena.url = "github:zhaofengli/colmena";
   };
 
   outputs = { ... } @ inputs:
