@@ -4,6 +4,26 @@
   module_config = types.submodule ({ ... }: {
     freeformType = types.attrsOf types.anything;
   });
+
+  module_backend = types.submodule ({ ... }: {
+    options.type = mkOption {
+      type = types.enum [ "local" "s3" ];
+      default = "local";
+    };
+
+    options.bucket = mkOption {
+      type = types.str;
+    };
+
+    options.keyPrefix = mkOption {
+      type = types.str;
+      default = "terraform";
+    };
+
+    options.region = mkOption {
+      type = types.str;
+    };
+  });
 in {
   options.perSystem = flake-parts-lib.mkPerSystemOption ( { ... } : {
     options.terranix.config = mkOption {
@@ -19,14 +39,28 @@ in {
 
       readOnly = true;
     };
+
+    options.terranix.backend = mkOption {
+      type = module_backend;
+    };
+
   });
 
   config.perSystem = { pkgs, config, ... }: let cfg = config.terranix;
+    backendModule = name: optionalAttrs (cfg.backend.type == "s3") {
+      backend."s3" = {
+        bucket = cfg.backend.bucket;
+        key    = "${cfg.backend.keyPrefix}/${name}/terraform.tfstate";
+        region = cfg.backend.region;
+      };
+    };
+
     # Evaluates the terranix module and writes config.tf.json.
     mkConfig = name: value: terranix.lib.terranixConfiguration {
       inherit pkgs;
       modules = [
         value
+        (backendModule name)
       ];
     };
   in {
