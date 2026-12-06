@@ -56,6 +56,8 @@ fn main() {
                         // The workspace for child processes
                         let cfgdir = ".nixus/".to_owned() + &name;
 
+                        std::fs::create_dir_all(&cfgdir);
+
                         // Removes config.tf.json if previously created
                         match std::fs::remove_file(cfgdir.to_owned() + "/config.tf.json") {
                             Ok(()) => (),
@@ -162,6 +164,8 @@ fn main() {
 
                         // The workspace for child processes
                         let cfgdir = ".nixus/".to_owned() + &name;
+
+                        std::fs::create_dir_all(&cfgdir);
 
                         // Removes config.tf.json if previously created
                         match std::fs::remove_file(cfgdir.to_owned() + "/config.tf.json") {
