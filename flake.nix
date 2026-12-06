@@ -7,6 +7,11 @@
 
     colmena.url = "github:zhaofengli/colmena";
 
+    terranix.url = "github:terranix/terranix";
+    terranix.inputs.nixpkgs.follows = "nixpkgs";
+    terranix.inputs.flake-parts.follows = "flake-parts";
+    terranix.inputs.import-tree.follows = "import-tree";
+
     nix-unit.url = "github:nix-community/nix-unit/v2.34.0";
     nix-unit.inputs.nixpkgs.follows = "nixpkgs";
   };
