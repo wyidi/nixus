@@ -7,7 +7,7 @@
 
     colmena.url = "github:zhaofengli/colmena";
 
-    nix-unit.url = "github:nix-community/nix-unit?tag=v2.34.0";
+    nix-unit.url = "github:nix-community/nix-unit/v2.34.0";
     nix-unit.inputs.nixpkgs.follows = "nixpkgs";
   };
 
