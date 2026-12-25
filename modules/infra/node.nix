@@ -1,65 +1,29 @@
 { lib, flake-parts-lib, config, ... }: with lib; let
   # The layer of indirection
-  module_node = cfg: types.submodule ({ ... }: {
+  module_node = types.submodule ({ ... }: {
     options.tf = mkOption {
-      type = types.attrsOf (module_tf cfg);
+      type = types.attrsOf (
+        types.submodule config.nixus.module.node.tf
+      );
     };
 
     options.nix = mkOption {
-      type = types.attrsOf (module_nix cfg);
+      type = types.attrsOf (
+        types.submodule config.nixus.module.node.nix
+      );
     };
 
     options.pb = mkOption {
-      type = types.attrsOf (module_pb cfg);
+      type = types.attrsOf (
+        types.submodule config.nixus.module.node.pb
+      );
     };
 
-    # The service node
-    # It is used for declaring order between subgraphs.
-    # Note that `consists of` relation is reduced to `depends on` relation in this layer.
-    # To distinguish those, higher level module is needed.
+    # Use svc(service) node to declare order between group of nodes.
     options.svc = mkOption {
-      type = types.attrsOf module_svc;
-    };
-  });
-
-  module_tf = cfg: types.submodule ({ name, ... }: {
-    imports = [ module_common ];
-
-    options.backend = mkOption {
-      type    = types.enum [ "terraform" "opentofu" ];
-      default = "opentofu";
-      description = ''
-        Whether to use opentofu or terraform as the backend.
-        Defaults to opentofu.
-      '';
-    };
-
-    config = {
-      type = "Terraform";
-    };
-  });
-
-  module_nix = cfg: types.submodule ({ ... }: {
-    imports = [ module_common ];
-
-    config = {
-      type = "NixOS";
-    };
-  });
-
-  module_pb = cfg: types.submodule ({ ... }: {
-    imports = [ module_common ];
-
-    config = {
-      type = "Ansible";
-    };
-  });
-
-  module_svc = types.submodule ({ ... }: {
-    imports = [ module_common ];
-
-    config = {
-      type = "Service";
+      type = types.attrsOf (
+        types.submodule config.nixus.module.node.svc
+      );
     };
   });
 
@@ -103,12 +67,71 @@
   };
 
 in {
-  options.perSystem = flake-parts-lib.mkPerSystemOption ( { config, ... } : {
-    options.nixus.node = mkOption {
-      type = module_node {
-        terranix = config.terranix; # For tf type node
-        nixible  = config.nixible;  # For pb type node
+  options.nixus.module.node.tf = mkOption {
+    type     = types.deferredModule;
+    internal = true;
+  };
+
+  options.nixus.module.node.nix = mkOption {
+    type     = types.deferredModule;
+    internal = true;
+  };
+
+  options.nixus.module.node.pb = mkOption {
+    type     = types.deferredModule;
+    internal = true;
+  };
+
+  options.nixus.module.node.svc = mkOption {
+    type     = types.deferredModule;
+    internal = true;
+  };
+
+  options.perSystem = flake-parts-lib.mkPerSystemOption ( { ... } : {
+    config.nixus.module.node.tf = ({ name, ... }: {
+      imports = [ module_common ];
+
+      options.backend = mkOption {
+        type    = types.enum [ "terraform" "opentofu" ];
+        default = "opentofu";
+        description = ''
+          Whether to use opentofu or terraform as the backend.
+          Defaults to opentofu.
+        '';
       };
+
+      config = {
+        type = "Terraform";
+      };
+    });
+
+    config.nixus.module.node.nix = ({ ... }: {
+      imports = [ module_common ];
+
+      config = {
+        type = "NixOS";
+      };
+    });
+
+    config.nixus.module.node.pb = ({ ... }: {
+      imports = [ module_common ];
+
+      config = {
+        type = "Ansible";
+      };
+    });
+
+    config.nixus.module.node.svc = ({ ... }: {
+      imports = [ module_common ];
+
+      config = {
+        type = "Service";
+      };
+    });
+
+    options.nixus.node = mkOption {
+      type = module_node;
     };
+
   });
 }
