@@ -1,5 +1,5 @@
 { lib, config, nixus-lib, ... }: with lib; let
-  inherit (nixus-lib) toposort bfs;
+  inherit (nixus-lib) schema toposort bfs;
 in {
   config.nixus.schema.nodes = {
     transform = (v: concatLists (mapAttrsToList (_: mapAttrsToList (_: trivial.id)) v));
@@ -18,19 +18,15 @@ in {
     transform = concatMapAttrs (_: mapAttrs' (_: v: nameValuePair v.id v.requires));
   };
 
+  config.nixus.schema.services = {
+    transform = (v: attrNames (getAttrs [ "svc" ] v));
+  };
+
   config.flake = {
     nixus = genAttrs config.systems ( system: let
-
-      nodes = builtins.concatLists (mapAttrsToList (_: v:
-        mapAttrsToList (_: trivial.id) v
-      ) config.allSystems.${system}.nixus.node);
-
-      graph = concatMapAttrs (_: value: mapAttrs' (_: value: 
-        nameValuePair value.id value.requires
-      ) value) config.allSystems.${system}.nixus.node;
-
-      services = attrNames (config.allSystems.${system}.nixus.node.svc);
-
+      nodes    = schema.eval config.nixus.schema.nodes    config.allSystems.${system}.nixus.node;
+      graph    = schema.eval config.nixus.schema.graph    config.allSystems.${system}.nixus.node;
+      services = schema.eval config.nixus.schema.services config.allSystems.${system}.nixus.node;
     in {
       plan = {
         inherit nodes;
