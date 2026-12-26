@@ -67,27 +67,28 @@
   };
 
 in {
-  options.nixus.module.node.tf = mkOption {
-    type     = types.deferredModule;
-    internal = true;
-  };
-
-  options.nixus.module.node.nix = mkOption {
-    type     = types.deferredModule;
-    internal = true;
-  };
-
-  options.nixus.module.node.pb = mkOption {
-    type     = types.deferredModule;
-    internal = true;
-  };
-
-  options.nixus.module.node.svc = mkOption {
-    type     = types.deferredModule;
-    internal = true;
-  };
 
   options.perSystem = flake-parts-lib.mkPerSystemOption ( { ... } : {
+    options.nixus.module.node.tf = mkOption {
+      type     = types.deferredModule;
+      internal = true;
+    };
+
+    options.nixus.module.node.nix = mkOption {
+      type     = types.deferredModule;
+      internal = true;
+    };
+
+    options.nixus.module.node.pb = mkOption {
+      type     = types.deferredModule;
+      internal = true;
+    };
+
+    options.nixus.module.node.svc = mkOption {
+      type     = types.deferredModule;
+      internal = true;
+    };
+
     config.nixus.module.node.tf = ({ name, ... }: {
       imports = [ module_common ];
 
