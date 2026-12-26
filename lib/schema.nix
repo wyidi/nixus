@@ -10,7 +10,10 @@
           trivial.id
       ) src
     else if isList src then
-      map (eval schema.items) src
+      if schema.items != null then
+        map (eval schema.items) src
+      else
+        src
     else
       builtins.throw "not implemented"
   );
