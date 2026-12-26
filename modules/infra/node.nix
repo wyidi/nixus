@@ -67,68 +67,68 @@
   };
 
 in {
+  options.nixus.module.node.tf = mkOption {
+    type     = types.deferredModule;
+    internal = true;
+  };
+
+  options.nixus.module.node.nix = mkOption {
+    type     = types.deferredModule;
+    internal = true;
+  };
+
+  options.nixus.module.node.pb = mkOption {
+    type     = types.deferredModule;
+    internal = true;
+  };
+
+  options.nixus.module.node.svc = mkOption {
+    type     = types.deferredModule;
+    internal = true;
+  };
+
+  config.nixus.module.node.tf = ({ name, ... }: {
+    imports = [ module_common ];
+
+    options.backend = mkOption {
+      type    = types.enum [ "terraform" "opentofu" ];
+      default = "opentofu";
+      description = ''
+        Whether to use opentofu or terraform as the backend.
+        Defaults to opentofu.
+      '';
+    };
+
+    config = {
+      type = "Terraform";
+    };
+  });
+
+  config.nixus.module.node.nix = ({ ... }: {
+    imports = [ module_common ];
+
+    config = {
+      type = "NixOS";
+    };
+  });
+
+  config.nixus.module.node.pb = ({ ... }: {
+    imports = [ module_common ];
+
+    config = {
+      type = "Ansible";
+    };
+  });
+
+  config.nixus.module.node.svc = ({ ... }: {
+    imports = [ module_common ];
+
+    config = {
+      type = "Service";
+    };
+  });
 
   options.perSystem = flake-parts-lib.mkPerSystemOption ( { ... } : {
-    options.nixus.module.node.tf = mkOption {
-      type     = types.deferredModule;
-      internal = true;
-    };
-
-    options.nixus.module.node.nix = mkOption {
-      type     = types.deferredModule;
-      internal = true;
-    };
-
-    options.nixus.module.node.pb = mkOption {
-      type     = types.deferredModule;
-      internal = true;
-    };
-
-    options.nixus.module.node.svc = mkOption {
-      type     = types.deferredModule;
-      internal = true;
-    };
-
-    config.nixus.module.node.tf = ({ name, ... }: {
-      imports = [ module_common ];
-
-      options.backend = mkOption {
-        type    = types.enum [ "terraform" "opentofu" ];
-        default = "opentofu";
-        description = ''
-          Whether to use opentofu or terraform as the backend.
-          Defaults to opentofu.
-        '';
-      };
-
-      config = {
-        type = "Terraform";
-      };
-    });
-
-    config.nixus.module.node.nix = ({ ... }: {
-      imports = [ module_common ];
-
-      config = {
-        type = "NixOS";
-      };
-    });
-
-    config.nixus.module.node.pb = ({ ... }: {
-      imports = [ module_common ];
-
-      config = {
-        type = "Ansible";
-      };
-    });
-
-    config.nixus.module.node.svc = ({ ... }: {
-      imports = [ module_common ];
-
-      config = {
-        type = "Service";
-      };
-    });
 
     options.nixus.node = mkOption {
       type = module_node;
