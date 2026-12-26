@@ -1,11 +1,12 @@
 { lib, ... }: with lib; {
   config.nixus.module.node.tf = ({ ... }: {
+    # ----What module user sees----
     options.input = mkOption {
-      type = type.attrsOf types.str;
+      type = types.attrsOf types.str;
     };
 
     options.output = mkOption {
-      type = type.attrsOf (types.submodule ({ name, ... }: {
+      type = types.attrsOf (types.submodule ({ name, ... }: {
         options.path = mkOption {
           type = types.str;
         };
@@ -24,6 +25,37 @@
         };
       }));
     };
+    # -----------------------------
+
+    # ----What rust cli sees----
+    options.parsed_input = mkOption {
+      type = types.listOf (types.submodule ({ ... }: {
+        options.name = mkOption {
+          type = types.str;
+        };
+
+        options.node_id = mkOption {
+          type = types.str;
+        };
+
+        options.output_name = mkOption {
+          type = types.str;
+        };
+      }));
+      readOnly = true;
+      internal = true;
+    };
+
+    options.parsed_output = mkOption {
+      type = types.attrsOf (types.submodule ({ name, ... }: {
+        options.path = mkOption {
+          type = types.str;
+        };
+      }));
+      readOnly = true;
+      internal = true;
+    };
+    # --------------------------
   });
 
   config.perSystem = { config, ... }: {

@@ -1,6 +1,23 @@
 { lib, config, nixus-lib, ... }: with lib; let
   inherit (nixus-lib) toposort bfs;
 in {
+  config.nixus.schema.nodes = {
+    transform = (v: concatLists (mapAttrsToList (_: mapAttrsToList (_: trivial.id)) v));
+
+    schema = let common = [ "id" "name" "requires" ]; in {
+      tf = {
+        transform = getAttrs (common ++ [ "backend" "parsed_input" "parsed_output" ]);
+      };
+      nix = { transform = getAttrs common; };
+      pb  = { transform = getAttrs common; };
+      svc = { transform = getAttrs common; };
+    };
+  };
+
+  config.nixus.schema.graph = {
+    transform = concatMapAttrs (_: mapAttrs' (_: v: nameValuePair v.id v.requires));
+  };
+
   config.flake = {
     nixus = genAttrs config.systems ( system: let
 
