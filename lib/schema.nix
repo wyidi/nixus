@@ -1,9 +1,16 @@
 { lib, ... }: with lib; let
   eval = schema: src: schema.transform (
     if isAttrs src then
-      mapAttrs (name: if hasAttr name schema.schema then eval schema.${name} else trivial.id) src
+      mapAttrs (name:
+        if hasAttr name schema.item 
+          then eval schema.item.${name}
+        else if schema.items != null
+          then eval schema.items
+        else
+          trivial.id
+      ) src
     else if isList src then
-      map (eval schema.schema) src
+      map (eval schema.items) src
     else
       builtins.throw "not implemented"
   );

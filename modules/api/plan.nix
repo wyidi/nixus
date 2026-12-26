@@ -4,13 +4,13 @@ in {
   config.nixus.schema.nodes = {
     transform = (v: concatLists (mapAttrsToList (_: mapAttrsToList (_: trivial.id)) v));
 
-    schema = let common = [ "id" "name" "requires" ]; in {
+    item = let common = [ "id" "name" "requires" ]; in {
       tf = {
-        transform = getAttrs (common ++ [ "backend" "parsed_input" "parsed_output" ]);
+        items.transform = getAttrs (common ++ [ "backend" "parsed_input" "parsed_output" ]);
       };
-      nix = { transform = getAttrs common; };
-      pb  = { transform = getAttrs common; };
-      svc = { transform = getAttrs common; };
+      nix = { items.transform = getAttrs common; };
+      pb  = { items.transform = getAttrs common; };
+      svc = { items.transform = getAttrs common; };
     };
   };
 

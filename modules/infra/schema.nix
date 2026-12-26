@@ -7,13 +7,13 @@ in {
   };
 
   config.nixus.module.schema = { ... }: {
-    options.schema = mkOption {
-      type = types.either (
-        types.attrsOf (types.submodule cfg.module.schema)
-      ) (
-        types.submodule cfg.module.schema
-      );
+    options.item = mkOption {
+      type = types.attrsOf (types.submodule cfg.module.schema); 
+      default = {};
+    };
 
+    options.items = mkOption {
+      type = types.nullOr (types.submodule cfg.module.schema);
       default = {};
     };
 
