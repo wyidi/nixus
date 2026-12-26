@@ -14,12 +14,11 @@ in {
 
     options.items = mkOption {
       type = types.nullOr (types.submodule cfg.module.schema);
-      default = {};
+      default = null;
     };
 
     options.transform = mkOption {
       type = types.addCheck types.raw lib.isFunction;
-
       default = trivial.id;
     };
   };

@@ -19,7 +19,7 @@ in {
   };
 
   config.nixus.schema.services = {
-    transform = (v: attrNames (getAttrs [ "svc" ] v));
+    transform = (v: attrNames v.svc);
   };
 
   config.flake = {
