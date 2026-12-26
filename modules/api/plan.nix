@@ -4,7 +4,7 @@ in {
   config.nixus.schema.nodes = {
     transform = (v: concatLists (mapAttrsToList (_: mapAttrsToList (_: trivial.id)) v));
 
-    item = let common = [ "id" "name" "requires" ]; in {
+    item = let common = [ "type" "id" "name" "requires" ]; in {
       tf = {
         items.transform = getAttrs (common ++ [ "backend" "parsed_input" "parsed_output" ]);
       };
