@@ -1,5 +1,5 @@
 { lib, ... }: with lib; {
-  config.nixus.module.node.tf = ({ ... }: {
+  config.nixus.module.node.tf = ({ config, ... }: {
     # ----What module user sees----
     options.input = mkOption {
       type = types.attrsOf types.str;
@@ -47,7 +47,11 @@
     };
 
     options.parsed_output = mkOption {
-      type = types.attrsOf (types.submodule ({ name, ... }: {
+      type = types.listOf (types.submodule ({ ... }: {
+        options.name = mkOption {
+          type = types.str;
+        };
+
         options.path = mkOption {
           type = types.str;
         };
@@ -56,6 +60,14 @@
       internal = true;
     };
     # --------------------------
+
+    config.parsed_input = mapAttrsToList (name: value:
+      builtins.throw "TODO"
+    ) config.input;
+
+    config.parsed_output = mapAttrsToList (name: value:
+      builtins.throw "TODO"
+    ) config.output;
   });
 
   config.perSystem = { config, ... }: {
