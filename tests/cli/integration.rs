@@ -30,7 +30,10 @@ fn plan_one_tf_node() {
                 id      : String::from("Terraform.A"),
                 name    : String::from("A"),
                 requires: vec![],
-                backend : String::from("opentofu")
+                backend : String::from("opentofu"),
+
+                parsed_input : vec![],
+                parsed_output: vec![],
             }
         ],
         order: vec![

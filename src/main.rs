@@ -51,7 +51,7 @@ fn main() {
                 let nodeIdx = nodes.get(nodeId as &str).unwrap();
 
                 match plan.nodes.get(*nodeIdx).unwrap() {
-                    nixus::Node::Terraform { id, name, requires, backend } => {
+                    nixus::Node::Terraform { id, name, requires, backend, parsed_input, parsed_output } => {
 
                         // The workspace for child processes
                         let cfgdir = ".nixus/".to_owned() + &name;
@@ -160,7 +160,7 @@ fn main() {
                 let nodeIdx = nodes.get(nodeId as &str).unwrap();
 
                 match plan.nodes.get(*nodeIdx).unwrap() {
-                    nixus::Node::Terraform { id, name, requires, backend } => {
+                    nixus::Node::Terraform { id, name, requires, backend, parsed_input, parsed_output } => {
 
                         // The workspace for child processes
                         let cfgdir = ".nixus/".to_owned() + &name;

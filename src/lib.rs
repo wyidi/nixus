@@ -3,7 +3,7 @@ use serde::Deserialize;
 #[derive(Deserialize, Debug, PartialEq, Eq)]
 #[serde(tag = "type")]
 pub enum Node {
-    Terraform { id: String, name: String, requires: Vec<String>, backend: String },
+    Terraform { id: String, name: String, requires: Vec<String>, backend: String, parsed_input: Vec<TFInput>, parsed_output: Vec<TFOutput> },
     NixOS     { id: String, name: String, requires: Vec<String>, },
     Ansible   { id: String, name: String, requires: Vec<String>, },
     Service   { id: String, name: String, requires: Vec<String>, },
@@ -167,3 +167,19 @@ pub fn eval_flake_system() -> String {
     return system.to_owned();
 }
 
+
+#[derive(Deserialize, Debug, PartialEq, Eq)]
+pub struct TFInput {
+    pub name: String,
+
+    pub node_type: String,
+    pub node_name: String,
+
+    pub output_name: String,
+}
+
+#[derive(Deserialize, Debug, PartialEq, Eq)]
+pub struct TFOutput {
+    pub name: String,
+    pub path: String,
+}

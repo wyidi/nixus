@@ -34,7 +34,12 @@
           type = types.str;
         };
 
-        options.node_id = mkOption {
+        options.node_type = mkOption {
+          type = types.str;
+          default = "Terraform";
+        };
+
+        options.node_name = mkOption {
           type = types.str;
         };
 
@@ -61,31 +66,36 @@
     };
     # --------------------------
 
-    config.parsed_input = mapAttrsToList (name: value:
-      builtins.throw "TODO"
-    ) config.input;
+    config.parsed_input = mapAttrsToList (input_name: str: let strs = splitString "." str;
+      node_name   = elemAt strs 1;
+      output_name = elemAt strs 2;
+    in {
+      name = input_name;
+      inherit node_name;
+      inherit output_name;
+    }) config.input;
 
-    config.parsed_output = mapAttrsToList (name: value:
-      builtins.throw "TODO"
-    ) config.output;
+    config.parsed_output = mapAttrsToList (output_name: v: {
+      name = output_name;
+      path = v.path;
+    }) config.output;
   });
 
   config.perSystem = { config, ... }: {
     config.terranix.config = mapAttrs (_: node: let
-      variable = mapAttrs (_: str: let
-        strs = splitString "." str;
+      variable = map (v: let
+        attrPath = throwIfNot (length strs == 2) "path should only have two levels" [
+          v.node_name "output" v.output_name
+        ];
 
-        target = elemAt strs 1;
-        name   = elemAt strs 2;
-
-        attrPath = throwIfNot (length strs == 2) "path should only have two levels" [ target "output" name ];
-
-        output = attrByPath attrPath null config.nixus.node.tf;
+        output = throwIfNot (v.node_type == "Terraform") "only output from terraform node is supported" (
+          attrByPath attrPath null config.nixus.node.tf
+        );
       in {
         type      = output.type;
         default   = output.placeholder;
         sensitive = output.sensitive;
-      }) node.input;
+      }) node.parsed_input;
     in {
 
       inherit variable;
