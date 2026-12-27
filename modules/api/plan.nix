@@ -1,32 +1,17 @@
 { lib, config, nixus-lib, ... }: with lib; let
-  inherit (nixus-lib) schema toposort bfs;
+  inherit (nixus-lib) toposort bfs;
 in {
-  config.nixus.schema.nodes = {
-    transform = (v: concatLists (mapAttrsToList (_: mapAttrsToList (_: trivial.id)) v));
-
-    item = let common = [ "type" "id" "name" "requires" ]; in {
-      tf = {
-        items.transform = getAttrs (common ++ [ "backend" "parsed_input" "parsed_output" ]);
-      };
-      nix = { items.transform = getAttrs common; };
-      pb  = { items.transform = getAttrs common; };
-      svc = { items.transform = getAttrs common; };
-    };
-  };
-
-  config.nixus.schema.graph = {
-    transform = concatMapAttrs (_: mapAttrs' (_: v: nameValuePair v.id v.requires));
-  };
-
-  config.nixus.schema.services = {
-    transform = (v: attrNames v.svc);
-  };
-
   config.flake = {
     nixus = genAttrs config.systems ( system: let
-      nodes    = schema.eval config.nixus.schema.nodes    config.allSystems.${system}.nixus.node;
-      graph    = schema.eval config.nixus.schema.graph    config.allSystems.${system}.nixus.node;
-      services = schema.eval config.nixus.schema.services config.allSystems.${system}.nixus.node;
+      nodes = concatLists (
+        mapAttrsToList (_: mapAttrsToList (_: trivial.id)) config.allSystems.${system}.nixus.node
+      );
+
+      graph = concatMapAttrs (_:
+        mapAttrs' (_: v: nameValuePair v.id v.requires)
+      ) config.allSystems.${system}.nixus.node;
+
+      services = attrNames config.allSystems.${system}.nixus.node.svc;
     in {
       plan = {
         inherit nodes;
