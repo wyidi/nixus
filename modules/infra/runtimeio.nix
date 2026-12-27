@@ -7,7 +7,7 @@
 
     options.output = mkOption {
       type = types.attrsOf (types.submodule ({ name, ... }: {
-        options.path = mkOption {
+        options.address = mkOption {
           type = types.str;
         };
 
@@ -57,7 +57,7 @@
           type = types.str;
         };
 
-        options.path = mkOption {
+        options.address = mkOption {
           type = types.str;
         };
       }));
@@ -76,8 +76,8 @@
     }) config.input;
 
     config.parsed_output = mapAttrsToList (output_name: v: {
-      name = output_name;
-      path = v.path;
+      name    = output_name;
+      address = v.address;
     }) config.output;
   });
 
@@ -96,10 +96,14 @@
         default   = output.placeholder;
         sensitive = output.sensitive;
       }) node.parsed_input;
+
+      output = mapAttrs (_: v: {
+        value     = v.address;
+        sensitive = v.sensitive;
+      }) node.output;
     in {
-
       inherit variable;
-
+      inherit output;
     }) config.nixus.node.tf;
 
     # TODO: declare implicit dependency caused by runtime io
