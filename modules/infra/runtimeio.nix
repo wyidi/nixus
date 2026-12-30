@@ -50,20 +50,6 @@
       readOnly = true;
       internal = true;
     };
-
-    options.parsed_output = mkOption {
-      type = types.listOf (types.submodule ({ ... }: {
-        options.name = mkOption {
-          type = types.str;
-        };
-
-        options.address = mkOption {
-          type = types.str;
-        };
-      }));
-      readOnly = true;
-      internal = true;
-    };
     # --------------------------
 
     config.parsed_input = mapAttrsToList (input_name: str: let strs = splitString "." str;
@@ -75,10 +61,6 @@
       inherit output_name;
     }) config.input;
 
-    config.parsed_output = mapAttrsToList (output_name: v: {
-      name    = output_name;
-      address = v.address;
-    }) config.output;
   });
 
   config.perSystem = { config, ... }: {

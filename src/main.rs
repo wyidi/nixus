@@ -51,7 +51,7 @@ fn main() {
                 let nodeIdx = nodes.get(nodeId as &str).unwrap();
 
                 match plan.nodes.get(*nodeIdx).unwrap() {
-                    nixus::Node::Terraform { id, name, requires, backend, parsed_input, parsed_output } => {
+                    nixus::Node::Terraform { id, name, requires, backend, parsed_input } => {
 
                         // The workspace for child processes
                         let cfgdir = ".nixus/".to_owned() + &name;
@@ -111,6 +111,73 @@ fn main() {
 
                         child.wait().expect("Failed to wait terraform init command");
 
+
+                        let vars: Vec<(String, _)> = parsed_input.iter().filter_map(|x| {
+                            let nodeIdx = nodes.get(&format!("{}.{}", x.node_type, x.node_name) as &str).unwrap();
+
+                            match plan.nodes.get(*nodeIdx).unwrap() {
+                                nixus::Node::Terraform { id, name, requires, backend, parsed_input } => {
+                                    let cfgdir = ".nixus/".to_owned() + &name;
+
+                                    // 1. check if tfstate exists using `tofu state list`
+                                    let mut cmd = if backend == "opentofu" {
+                                        let mut cmd = Command::new("tofu");
+                                        cmd
+                                    } else if backend == "terraform" {
+                                        let mut cmd = Command::new("terraform");
+                                        cmd
+                                    } else {
+                                        unreachable!()
+                                    };
+
+                                    cmd.arg("state");
+                                    cmd.arg("list");
+
+                                    cmd.current_dir(std::path::Path::new(&cfgdir));
+
+                                    let output = cmd.output().unwrap();
+
+                                    if !output.status.success() {
+                                        return None;
+                                    }
+
+
+                                    // 2. output the output value using `tofu output`
+                                    let mut cmd = if backend == "opentofu" {
+                                        let mut cmd = Command::new("tofu");
+                                        cmd
+                                    } else if backend == "terraform" {
+                                        let mut cmd = Command::new("terraform");
+                                        cmd
+                                    } else {
+                                        unreachable!()
+                                    };
+
+                                    cmd.arg("output");
+                                    cmd.arg("-json");
+                                    cmd.arg(x.output_name.clone());
+
+                                    cmd.current_dir(std::path::Path::new(&cfgdir));
+
+                                    let output = cmd.output().unwrap();
+
+                                    if !output.status.success() {
+                                        // TODO: handle output not found error
+                                        unimplemented!()
+                                    }
+
+                                    let value = match serde_json::from_str(&String::from_utf8(output.stdout).unwrap()).unwrap() {
+                                        serde_json::Value::String(s) => s,
+                                        other => other.to_string()
+                                    };
+
+                                    Some((format!("TF_VAR_{}", x.name), value))
+                                }
+                                _ => todo!()
+                            }
+                        }).collect();
+
+
                         cmd = if backend == "opentofu" {
                             let mut cmd = Command::new("tofu");
                             cmd.arg("plan");
@@ -124,6 +191,8 @@ fn main() {
                         } else {
                             unreachable!()
                         };
+
+                        cmd.envs(vars);
 
                         cmd.current_dir(std::path::Path::new(&cfgdir));
 
@@ -160,7 +229,7 @@ fn main() {
                 let nodeIdx = nodes.get(nodeId as &str).unwrap();
 
                 match plan.nodes.get(*nodeIdx).unwrap() {
-                    nixus::Node::Terraform { id, name, requires, backend, parsed_input, parsed_output } => {
+                    nixus::Node::Terraform { id, name, requires, backend, parsed_input } => {
 
                         // The workspace for child processes
                         let cfgdir = ".nixus/".to_owned() + &name;
@@ -223,6 +292,72 @@ fn main() {
 
                         child.wait().expect("Failed to wait terraform init command");
 
+                        let vars: Vec<(String, _)> = parsed_input.iter().filter_map(|x| {
+                            let nodeIdx = nodes.get(&format!("{}.{}", x.node_type, x.node_name) as &str).unwrap();
+
+                            match plan.nodes.get(*nodeIdx).unwrap() {
+                                nixus::Node::Terraform { id, name, requires, backend, parsed_input } => {
+                                    let cfgdir = ".nixus/".to_owned() + &name;
+
+                                    // 1. check if tfstate exists using `tofu state list`
+                                    let mut cmd = if backend == "opentofu" {
+                                        let mut cmd = Command::new("tofu");
+                                        cmd
+                                    } else if backend == "terraform" {
+                                        let mut cmd = Command::new("terraform");
+                                        cmd
+                                    } else {
+                                        unreachable!()
+                                    };
+
+                                    cmd.arg("state");
+                                    cmd.arg("list");
+
+                                    cmd.current_dir(std::path::Path::new(&cfgdir));
+
+                                    let output = cmd.output().unwrap();
+
+                                    if !output.status.success() {
+                                        unreachable!()
+                                    }
+
+
+                                    // 2. output the output value using `tofu output`
+                                    let mut cmd = if backend == "opentofu" {
+                                        let mut cmd = Command::new("tofu");
+                                        cmd
+                                    } else if backend == "terraform" {
+                                        let mut cmd = Command::new("terraform");
+                                        cmd
+                                    } else {
+                                        unreachable!()
+                                    };
+
+                                    cmd.arg("output");
+                                    cmd.arg("-json");
+                                    cmd.arg(x.output_name.clone());
+
+                                    cmd.current_dir(std::path::Path::new(&cfgdir));
+
+                                    let output = cmd.output().unwrap();
+
+                                    if !output.status.success() {
+                                        // TODO: handle output not found error
+                                        unimplemented!()
+                                    }
+
+                                    let value = match serde_json::from_str(&String::from_utf8(output.stdout).unwrap()).unwrap() {
+                                        serde_json::Value::String(s) => s,
+                                        other => other.to_string()
+                                    };
+
+                                    Some((format!("TF_VAR_{}", x.name), value))
+                                }
+                                _ => todo!()
+                            }
+                        }).collect();
+
+
                         cmd = if backend == "opentofu" {
                             let mut cmd = Command::new("tofu");
                             cmd.arg("apply");
@@ -236,6 +371,8 @@ fn main() {
                         } else {
                             unreachable!()
                         };
+
+                        cmd.envs(vars);
 
                         cmd.current_dir(std::path::Path::new(&cfgdir));
 
