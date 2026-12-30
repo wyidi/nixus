@@ -30,10 +30,10 @@
         checkModule
       ];
 
-      perSystem = { pkgs, ... }: {
+      perSystem = { pkgs, config, ... }: {
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
-            rustc cargo
+            rustc cargo opentofu
           ];
         };
 

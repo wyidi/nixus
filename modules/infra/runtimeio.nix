@@ -65,19 +65,19 @@
 
   config.perSystem = { config, ... }: {
     config.terranix.config = mapAttrs (_: node: let
-      variable = map (v: let
-        attrPath = throwIfNot (length strs == 2) "path should only have two levels" [
-          v.node_name "output" v.output_name
-        ];
-
+      variable = listToAttrs (map (v: let
         output = throwIfNot (v.node_type == "Terraform") "only output from terraform node is supported" (
           attrByPath attrPath null config.nixus.node.tf
         );
       in {
-        type      = output.type;
-        default   = output.placeholder;
-        sensitive = output.sensitive;
-      }) node.parsed_input;
+        name = v.name;
+
+        value = {
+          type      = output.type;
+          default   = output.placeholder;
+          sensitive = output.sensitive;
+        };
+      }) node.parsed_input);
 
       output = mapAttrs (_: v: {
         value     = v.address;

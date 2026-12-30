@@ -102,8 +102,12 @@ fn mock_runtime_variable_when_planning(){
         env!("CARGO_BIN_EXE_nixus")
     )
     .arg("plan")
+    .current_dir(tmp_dir.path())
     .output()
     .unwrap();
+
+    println!("{}", &String::from_utf8(output.stdout).expect("stdout is not valid UTF-8"));
+    println!("{}", &String::from_utf8(output.stderr).expect("stderr is not valid UTF-8"));
 
     assert!(output.status.success());
 }
