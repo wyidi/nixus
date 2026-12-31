@@ -53,8 +53,8 @@
     # --------------------------
 
     config.parsed_input = mapAttrsToList (input_name: str: let strs = splitString "." str;
-      node_name   = elemAt strs 1;
-      output_name = elemAt strs 2;
+      node_name   = elemAt strs 0;
+      output_name = elemAt strs 1;
     in {
       name = input_name;
       inherit node_name;
