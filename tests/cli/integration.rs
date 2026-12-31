@@ -96,7 +96,6 @@ fn mock_runtime_variable_when_planning(){
     std::fs::copy(path, tmp_dir.path().join("outputs.nix")).unwrap();
 
     use std::process::Command;
-
     
     let output = Command::new(
         env!("CARGO_BIN_EXE_nixus")
@@ -129,7 +128,6 @@ fn pass_runtime_variable_when_applying(){
     std::fs::copy(path, tmp_dir.path().join("outputs.nix")).unwrap();
 
     use std::process::Command;
-
     
     let output = Command::new(
         env!("CARGO_BIN_EXE_nixus")
