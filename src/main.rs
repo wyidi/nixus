@@ -372,6 +372,7 @@ fn main() {
                             unreachable!()
                         };
 
+                        cmd.arg("-auto-approve");
                         cmd.envs(vars);
 
                         cmd.current_dir(std::path::Path::new(&cfgdir));

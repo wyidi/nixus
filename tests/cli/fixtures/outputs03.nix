@@ -11,7 +11,7 @@ inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } ({ inputs, ... } :{
     nixus.node.tf."A" = {
       output = {
         X = {
-          address     = "local.X";
+          address     = "\${local.X}";
           type        = "string";
           placeholder = "MOCKED_VALUE";
           sensitive   = false;
@@ -28,12 +28,14 @@ inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } ({ inputs, ... } :{
     nixus.node.tf."B" = {
       requires = [ "Terraform.A" ];
 
-      input = { Y = "A.X"; };
+      input = { X = "A.X"; };
     };
 
     terranix.config."B" = {
-      locals = {
-        Y = "\${var.Y}";
+      resource.terraform_data.Y = {
+        input = {
+          X = "\${var.X}";
+        };
       };
     };
   };

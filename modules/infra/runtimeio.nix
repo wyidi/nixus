@@ -66,6 +66,9 @@
   config.perSystem = { config, ... }: {
     config.terranix.config = mapAttrs (_: node: let
       variable = listToAttrs (map (v: let
+        attrPath = [ 
+          v.node_name "output" v.output_name
+        ];
         output = throwIfNot (v.node_type == "Terraform") "only output from terraform node is supported" (
           attrByPath attrPath null config.nixus.node.tf
         );
